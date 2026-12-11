@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>베스킨라빈스 31 게임</title>
+<style>
+body{
+    font-family: "맑은 고딕", sans-serif;
+    background: linear-gradient(135deg,#f8fafc,#d9eafd);
+    text-align:center;
+    padding:30px;
+}
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+h1{
+    color:#324E90;
+}
+#current{
+    font-size:36px;
+    font-weight:bold;
+    margin:20px 0;
+}
+button{
+    padding:12px 20px;
+    margin:8px;
+    font-size:18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    background:#324E90;
+    color:white;
+}
+button:hover{
+    opacity:0.9;
+}
+#log{
+    margin-top:20px;
+    text-align:left;
+    height:250px;
+    overflow-y:auto;
+    border:1px solid #ddd;
+    padding:10px;
+    border-radius:10px;
+    background:#fafafa;
+}
+.win{
+    color:green;
+    font-weight:bold;
+}
+.lose{
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍦 베스킨라빈스 31 게임</h1>
+
+    <p>한 번에 1~3개의 숫자를 말할 수 있습니다.<br>
+    <strong>31을 말하는 사람이 패배!</strong></p>
+
+    <div id="current">현재 숫자: 0</div>
+
+    <button onclick="playerMove(1)">1개 말하기</button>
+    <button onclick="playerMove(2)">2개 말하기</button>
+    <button onclick="playerMove(3)">3개 말하기</button>
+
+    <br><br>
+    <button onclick="startMusic()">🎵 음악 켜기</button>
+    <button onclick="resetGame()">🔄 다시 시작</button>
+
+    <div id="log"></div>
+</div>
+
+<script>
+let current = 0;
+let gameOver = false;
+
+function log(text){
+    document.getElementById("log").innerHTML += text + "<br>";
+    document.getElementById("log").scrollTop =
+        document.getElementById("log").scrollHeight;
+}
+
+function updateDisplay(){
+    document.getElementById("current").textContent =
+        "현재 숫자: " + current;
+}
+
+function playerMove(count){
+    if(gameOver) return;
+
+    let nums = [];
+    for(let i=0;i<count;i++){
+        current++;
+        nums.push(current);
+
+        if(current >= 31){
+            log("<span class='lose'>당신이 31을 말했습니다! 패배!</span>");
+            gameOver = true;
+            updateDisplay();
+            return;
+        }
+    }
+
+    log("🙂 당신: " + nums.join(", "));
+    updateDisplay();
+
+    setTimeout(computerMove,700);
+}
+
+function computerMove(){
+    if(gameOver) return;
+
+    let count;
+
+    // 간단한 전략
+    count = (30 - current) % 4;
+
+    if(count === 0){
+        count = Math.floor(Math.random()*3)+1;
+    }
+
+    let nums=[];
+
+    for(let i=0;i<count;i++){
+        current++;
+        nums.push(current);
+
+        if(current >= 31){
+            log("<span class='win'>컴퓨터가 31을 말했습니다! 승리!</span>");
+            gameOver=true;
+            updateDisplay();
+            return;
+        }
+    }
+
+    log("🤖 컴퓨터: " + nums.join(", "));
+    updateDisplay();
+}
+
+function resetGame(){
+    current=0;
+    gameOver=false;
+    document.getElementById("log").innerHTML="";
+    updateDisplay();
+}
+
+// 잔잔한 배경음
+let audioStarted = false;
+
+function startMusic(){
+    if(audioStarted) return;
+    audioStarted = true;
+
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playNote(freq, delay){
+        setTimeout(()=>{
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.value = freq;
+
+            gain.gain.value = 0.03;
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start();
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.0001,
+                ctx.currentTime + 2
+            );
+
+            osc.stop(ctx.currentTime + 2);
+        }, delay);
+    }
+
+    function loopMusic(){
+        const notes = [
+            261.63,329.63,392.00,523.25,
+            392.00,329.63,261.63,329.63
+        ];
+
+        notes.forEach((n,i)=>{
+            playNote(n,i*1000);
+        });
+
+        setTimeout(loopMusic,8000);
+    }
+
+    loopMusic();
+}
+</script>
+
+</body>
+</html>
